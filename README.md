@@ -1,109 +1,166 @@
-# Dotfiles — a macOS engineering workstation
+<div align="center">
 
-A focused, keyboard-friendly development environment built around Ghostty, Zsh, tmux and Neovim. Designed for everyday software engineering, scientific computing, and technical writing, with an IDE-style command palette and a terminal-based AI workflow.
+# dotfiles
 
-**Platform:** macOS on Apple Silicon or Intel. The original working installation was on Apple Silicon; Intel discovery is included but has not been tested end-to-end. Linux and Windows are not officially supported.
+**A macOS development environment for engineering, research and AI-assisted coding.**
 
-## What you get
+Ghostty · Neovim · tmux · Zsh
 
-| Area | Features |
+![macOS](https://img.shields.io/badge/platform-macOS-555555)
+![Neovim](https://img.shields.io/badge/Neovim-0.11.2-57A143?logo=neovim&logoColor=white)
+![License](https://img.shields.io/badge/license-MIT-blue)
+
+[Features](#features) · [Installation](#installation) · [Workflow](#daily-workflow) · [Repository layout](#repository-layout)
+
+</div>
+
+![Neovim with a Python signal-processing project, syntax highlighting and the project explorer](assets/screenshots/editor.png)
+
+A terminal-first workstation that brings IDE-style discovery, language tooling, debugging and scientific computing into a single environment, without requiring you to memorize dozens of keybindings. Built for software development and technical coursework, from Python experiments and native code to LaTeX reports.
+
+## Features
+
+| Workflow | Included |
 | --- | --- |
-| Editor | Kanagawa, project explorer, searchable actions, macOS editing shortcuts, Git diffs |
-| Python | Pyright, Ruff, per-project interpreter selection, uv package actions, debugging |
-| C/C++ | Clangd, compiler selection, standards, CMake profiles, sanitizers, Build & Run |
-| Java | JDT LS, Maven/Gradle tasks, debug adapter |
-| Science | Jupyter kernels, interactive cells, plots, NumPy/pandas variable previews, Python notebooks |
-| LaTeX | VimTeX, TexLab, latexmk, build directory, Skim PDF preview |
-| AI | Existing Codex split action inside tmux; authentication remains separate |
+| **Editor & navigation** | Kanagawa colors, project explorer, searchable command palette, macOS editing shortcuts, Git signs and diffs |
+| **Python** | Pyright, Ruff, per-project interpreter selection, virtual environments, uv package actions, debugging |
+| **C / C++** | Clangd, compiler and standard selection, CMake profiles, sanitizers, Build & Run |
+| **Java** | JDT LS, Maven/Gradle tasks, debug adapter |
+| **Scientific computing** | Jupyter kernels, interactive cells, plots, NumPy/pandas variable previews, Python notebooks |
+| **LaTeX** | VimTeX, TexLab, latexmk, separate build directory, Skim PDF preview |
+| **AI assistance** | Codex split action inside tmux; authentication remains separate |
 
-## Quick start
+## A discoverable editor
 
-Requirements: macOS, Xcode Command Line Tools, Python 3 (3.10+ recommended), Homebrew on PATH. The tested Neovim version is recorded in `versions.txt`; Neovim 0.11-compatible plugin commits are recorded in `config/nvim-dev/lazy-lock.json`. Newer releases may require adjustments.
+Open a project, start writing code and use the command palette to find actions by name. Press **Space** to discover groups of actions or **Space Space** to search the palette.
 
-Clone this repository and enter its checkout directory. All commands below run from the checkout.
+![Neovim's discoverable leader menu for Python environments, C/C++ toolchains, interactive computing, debugging, LaTeX and AI](assets/screenshots/action-menu.png)
+
+### Build and run without leaving the editor
+
+Compile and execute native code with an integrated output panel. This example calculates the RMS amplitude of a sampled sinusoid.
+
+![C++ source and successful build-and-run output, showing 1000 samples and RMS amplitude 0.707107](assets/screenshots/build-run.png)
+
+*The examples use a synthetic signal-processing project and are rendered from the actual Neovim UI; terminal window chrome is omitted.*
+
+## Installation
+
+The environment targets macOS. The original working installation was on Apple Silicon; Intel discovery is included but has not been tested end-to-end. Linux and Windows are not officially supported.
+
+### Prerequisites
+
+- Xcode Command Line Tools
+- Homebrew on PATH
+- Python 3 (3.10+ recommended)
+- Neovim 0.11.2 is the tested version; compatible plugin commits are recorded in [lazy-lock.json](config/nvim-dev/lazy-lock.json). Newer releases may require adjustments.
+
+### 1. Clone and preview
 
 ```sh
+git clone https://github.com/leopers/dotfiles-public.git
+cd dotfiles-public
 python3 install.py
 ```
 
-This **only previews** configuration changes. To install the complete environment:
+The installer defaults to a **dry run**. Review the proposed changes before applying them.
+
+### 2. Install
 
 ```sh
 python3 install.py --apply --dependencies --runtimes
 ```
 
-Homebrew may prompt for installation approval. The optional runtime step downloads pinned Python packages and a Java debug bundle; Python 3.12 is selected through uv. No personal shell or application preferences are overwritten automatically. If an existing configuration differs, the installer refuses to make partial changes unless you explicitly add `--replace`, in which case backups are created next to them.
+Homebrew may prompt for approval. The optional runtime step downloads pinned Python packages and a Java debug bundle; Python 3.12 is selected through uv.
 
-To install just the isolated editor configuration, without installing terminal configs:
+For an isolated editor-only installation, without terminal configs:
 
 ```sh
 python3 install.py --apply --editor-only
 ```
 
-For an existing installation, use `python3 install.py --apply --replace` only after reviewing the dry run. Existing Python runtimes are verified, not upgraded in place. Move incompatible environments aside before rebuilding them.
+Existing differing configurations are not overwritten unless you explicitly add `--replace`, which creates backups. No personal shell or application preferences are overwritten automatically. Existing Python runtimes are verified, not upgraded in place; move incompatible environments aside before rebuilding them.
 
-### First launch
+### 3. Launch Neovim
 
 ```sh
 NVIM_APPNAME=nvim-dev nvim
 ```
 
-Run `:Lazy restore` to restore locked plugin commits, then `:UpdateRemotePlugins`. Restart Neovim. For Java, install a compatible JDK (the original setup uses Temurin 25) and set `JAVA_HOME` if you want to select a specific JDK. Codex CLI installation and login are optional and separate. Install or configure Skim for PDF auto-reload and use Ghostty for terminal image rendering.
+Run `:Lazy restore` to restore locked plugin commits, then `:UpdateRemotePlugins`. Restart Neovim.
 
-The optional Zsh integration is in `shell/dev.zsh`; source it from your own `.zshrc` using the checkout's absolute path. It provides the `nvim-dev` alias without changing your default Neovim profile.
+Source [shell/dev.zsh](shell/dev.zsh) from your own `.zshrc` using the checkout's absolute path if you want the optional `nvim-dev` alias without changing your default Neovim profile.
 
-Run `python3 doctor.py` for a read-only dependency check.
+For Java, install a compatible JDK (the original setup uses Temurin 25) and set `JAVA_HOME` if you want to select a specific JDK. Codex CLI installation and login are optional and separate. Install or configure Skim for PDF auto-reload and use Ghostty for terminal image rendering.
 
-## Everyday workflow
+Run the read-only health check:
 
-Open a project directory with `nvim-dev .` (or launch using the environment variable above). Press **Space Space** to search the command palette rather than memorizing shortcuts.
+```sh
+python3 doctor.py
+```
+
+## Daily workflow
+
+Open the current project with `nvim-dev .` (or use `NVIM_APPNAME=nvim-dev nvim .` without the optional alias).
 
 | Action | Key |
 | --- | --- |
-| Command palette | Space Space |
-| Python interpreter selection | Space v p |
-| C/C++ Build & Run | Space n g |
-| Interactive run cell | Space i r |
-| Variable explorer | Space i v |
-| New Python notebook | Space i n |
-| Save executed notebook outputs | Space i e |
+| Command palette | <kbd>Space</kbd> <kbd>Space</kbd> |
+| Python interpreter selection | <kbd>Space</kbd> <kbd>v</kbd> <kbd>p</kbd> |
+| C/C++ Build & Run | <kbd>Space</kbd> <kbd>n</kbd> <kbd>g</kbd> |
+| Interactive run cell | <kbd>Space</kbd> <kbd>i</kbd> <kbd>r</kbd> |
+| Variable explorer | <kbd>Space</kbd> <kbd>i</kbd> <kbd>v</kbd> |
+| New Python notebook | <kbd>Space</kbd> <kbd>i</kbd> <kbd>n</kbd> |
+| Save executed notebook outputs | <kbd>Space</kbd> <kbd>i</kbd> <kbd>e</kbd> |
 
-Use the **Interactive: Start science kernel** action for the bundled scientific Python environment. For project environments, install ipykernel in the selected interpreter, register it, then start the project kernel.
+### Scientific computing & notebooks
+
+Use **Interactive: Start science kernel** for the bundled scientific Python environment. For project environments, install ipykernel in the selected interpreter, register it, then start the project kernel.
 
 Python notebooks open as code with cell delimiters and commented Markdown. Saving preserves unchanged cell metadata and outputs; changed code clears stale outputs. Export successful executed cells explicitly using the command palette. This is a text-based notebook editor, not a fully graphical JupyterLab replacement.
 
+### Technical writing & AI
+
+VimTeX and latexmk support compiling reports into a separate build directory, with PDF preview in Skim. Use the AI actions to work with an installed and authenticated Codex CLI inside tmux, and inspect its changes using the editor's Git tooling. No API credentials are included.
+
 ## Repository layout
 
-```
-config/nvim-dev/     Isolated Neovim profile and plugin lock
-config-manifest.txt  Explicit list of editor files to restore/snapshot
-config/ghostty/      Appearance and macOS shortcuts
-config/tmux/         Panes, clipboard and status line
-config/starship.toml Shell prompt
+```text
+config/
+  nvim-dev/          Isolated Neovim profile and plugin lock
+  ghostty/           Appearance and macOS shortcuts
+  tmux/              Panes, clipboard and status line
+  starship.toml      Shell prompt
 shell/dev.zsh        Optional shell integration
 requirements/       Frozen Python runtimes and Java bundle SHA-256
-Brewfile            Homebrew dependency inventory (not a lockfile)
-install.py          Preview/install orchestrator
-doctor.py           Read-only environment checks
-restore-config.py   Backup-aware configuration copies
-restore-runtimes.py Verified runtime installation
+Brewfile             Homebrew dependency inventory (not a lockfile)
+config-manifest.txt  Allowlist of editor files
+install.py           Preview/install orchestrator
+doctor.py            Read-only environment checks
+restore-config.py    Backup-aware configuration copies
+restore-runtimes.py  Verified runtime installation
 snapshot-dev-dotfiles.py  Allowlisted local snapshot
-tests/              Offline safety checks
+tests/               Offline safety checks
+assets/screenshots/  Demo images
 ```
 
 ## Maintenance and privacy
 
-Project-specific interpreter paths, compiler choices, targets, caches, virtual environments, kernel state, notebooks, AI transcripts and credentials are not tracked. The snapshot script uses an explicit allowlist. It requires a clean working tree, copies only configuration and pinned dependency inventories, and makes a local commit; it never pushes. The static shell files, documentation and installers are maintained in this repo rather than copied from personal startup files.
+Project-specific interpreter paths, compiler choices, targets, caches, virtual environments, kernel state, notebooks, AI transcripts and credentials are not tracked. The snapshot script uses an explicit allowlist. It requires a clean working tree, copies only configuration and pinned dependency inventories, and makes a local commit; it never pushes. The static shell files, documentation and installers are maintained here rather than copied from personal startup files.
 
 ```sh
 python3 snapshot-dev-dotfiles.py --refresh --repo . --check
 python3 snapshot-dev-dotfiles.py --refresh --repo .
 ```
 
-Review the changes before publishing. The refresh is intended for a machine with this full profile installed. See `versions.txt` for the tested toolchain; Homebrew dependencies are not version-pinned. Restore scripts do not install plugins or modify macOS application settings automatically.
+Review changes before publishing. The refresh is intended for a machine with this full profile installed. See [versions.txt](versions.txt) for the tested toolchain; Homebrew dependencies are not version-pinned. Restore scripts do not install plugins or modify macOS application settings automatically.
 
-Run the offline checks with `python3 -m unittest discover -s tests -v`.
+Run offline safety checks:
+
+```sh
+python3 -m unittest discover -s tests -v
+```
 
 ## License
 
-MIT for the repository's original configuration and scripts. External tools, plugins and dependencies retain their respective licenses; they are referenced, not bundled.
+[MIT](LICENSE) for the repository's original configuration and scripts. External tools, plugins and dependencies retain their respective licenses; they are referenced, not bundled.
