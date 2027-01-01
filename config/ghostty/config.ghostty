@@ -1,0 +1,105 @@
+# This is the configuration file for Ghostty.
+#
+# This template file has been automatically created at the following
+# path since Ghostty couldn't find any existing config files on your system:
+#
+#   ~/Library/Application Support/com.mitchellh.ghostty/config.ghostty
+#
+# The template does not set any default options, since Ghostty ships
+# with sensible defaults for all options.
+# Note that you should not paste the output of `ghostty +show-config
+# --default` into your config: some default options actually conflict with each other
+# when explicitly set in a configuration file. Instead, only set the
+# options you actually need.
+#
+# Run `ghostty +show-config --default --docs` to view a list of
+# all available config options and their default values.
+#
+# Additionally, each config option is also explained in detail
+# on Ghostty's website, at https://ghostty.org/docs/config.
+#
+# Ghostty can reload the configuration while running by using the menu
+# options or the bound key (default: Command + Shift + comma on macOS and
+# Control + Shift + comma on other platforms). Not all config options can be
+# reloaded while running; some only apply to new windows and others may require
+# a full restart to take effect.
+
+# Config syntax crash course
+# ==========================
+# # The config file consists of simple key-value pairs,
+# # separated by equals signs.
+# font-family = Iosevka
+# window-padding-x = 2
+#
+# # Spacing around the equals sign does not matter.
+# # All of these are identical:
+# key=value
+# key= value
+# key =value
+# key = value
+#
+# # Any line beginning with a # is a comment. It's not possible to put
+# # a comment after a config option, since it would be interpreted as a
+# # part of the value. For example, this will have a value of "#123abc":
+# background = #123abc
+#
+# # Empty values are used to reset config keys to default.
+# key =
+#
+# # Some config options have unique syntaxes for their value,
+# # which is explained in the docs for that config option.
+# # Just for example:
+# resize-overlay-duration = 4s 200ms
+
+# Appearance
+theme = Kanagawa Dragon
+font-size = 14
+
+# Layout
+window-padding-x = 12
+window-padding-y = 10
+window-padding-balance = true
+macos-titlebar-style = tabs
+background-opacity = 1
+
+# Behavior
+mouse-hide-while-typing = true
+copy-on-select = false
+macos-option-as-alt = right
+
+# BEGIN mac-style navigation
+# Standard modified cursor sequences; left Option still types special characters.
+keybind = alt+left=csi:1;5D
+keybind = alt+right=csi:1;5C
+keybind = super+left=csi:H
+keybind = super+right=csi:F
+keybind = super+up=csi:1;5H
+keybind = super+down=csi:1;5F
+keybind = alt+shift+left=csi:1;6D
+keybind = alt+shift+right=csi:1;6C
+keybind = super+shift+left=csi:1;2H
+keybind = super+shift+right=csi:1;2F
+# Ctrl-Shift-Home first moves to the first row; Shift-Home selects to column 1.
+keybind = super+shift+up=text:\x1b[1;6H\x1b[1;2H
+keybind = super+shift+down=text:\x1b[1;6F\x1b[1;2F
+keybind = alt+backspace=text:\x17
+keybind = super+backspace=text:\x15
+# END mac-style navigation
+
+# BEGIN mac-style editing
+# Cmd+V stays native: Ghostty's bracketed paste works in Neovim and the shell.
+keybind = super+c=csi:1;2P
+keybind = super+x=csi:1;2Q
+keybind = super+z=csi:1;2R
+keybind = super+shift+z=csi:1;2S
+keybind = super+a=csi:15;2~
+keybind = super+s=csi:17;2~
+keybind = super+slash=csi:18;2~
+keybind = alt+up=csi:19;2~
+keybind = alt+down=csi:20;2~
+keybind = alt+shift+up=csi:21;2~
+keybind = alt+shift+down=csi:23;2~
+# Terminal-level equivalents, independent of Neovim.
+keybind = super+shift+c=copy_to_clipboard:mixed
+keybind = super+shift+a=select_all
+# END mac-style editing

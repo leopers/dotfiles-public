@@ -1,0 +1,29 @@
+# Kanagawa-inspired Starship prompt
+add_newline = true
+format = "$directory$git_branch$git_status$python$cmd_duration$line_break$character"
+
+[directory]
+style = "bold #8ba4b0"
+truncation_length = 4
+truncate_to_repo = false
+
+[git_branch]
+symbol = " "
+style = "#c4b28a"
+
+[git_status]
+style = "#e6c384"
+
+[python]
+symbol = " "
+style = "#87a987"
+format = 'via [$symbol$version (\($virtualenv\))]($style) '
+
+[cmd_duration]
+min_time = 2000
+format = 'took [$duration]($style) '
+style = "#a292a3"
+
+[character]
+success_symbol = "[❯](bold #87a987)"
+error_symbol = "[❯](bold #e46876)"
