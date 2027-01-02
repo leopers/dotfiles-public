@@ -1,0 +1,61 @@
+name: Configuration checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  macos:
+    name: macOS configuration checks
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Validate repository
+        run: python3 scripts/check-repo.py
+
+      - name: Test installers and workspace launcher
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Install tested Neovim release
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$(uname -m)" in
+            arm64)
+              asset=nvim-macos-arm64.tar.gz
+              checksum=e14c092d91f81ec5f1d533baae2b20730e93316eb4aafec0d2d00f0e0193d39e ;;
+            x86_64)
+              asset=nvim-macos-x86_64.tar.gz
+              checksum=f51b4601a390c07ecd0bdf46d52c060aba88eadbb2ac3a25f2d953f2ce138d23 ;;
+            *) echo "Unsupported runner architecture"; exit 1 ;;
+          esac
+          cd "$RUNNER_TEMP"
+          curl --fail --location --silent --show-error --retry 3 \
+            "https://github.com/neovim/neovim/releases/download/v0.11.2/$asset" -o "$asset"
+          printf '%s  %s\n' "$checksum" "$asset" | shasum -a 256 -c -
+          tar -xzf "$asset"
+          echo "$RUNNER_TEMP/${asset%.tar.gz}/bin" >> "$GITHUB_PATH"
+
+      - name: Check Lua syntax and core editor startup
+        shell: bash
+        run: |
+          export XDG_CONFIG_HOME="$RUNNER_TEMP/nvim-check/config"
+          export XDG_DATA_HOME="$RUNNER_TEMP/nvim-check/data"
+          export XDG_STATE_HOME="$RUNNER_TEMP/nvim-check/state"
+          export XDG_CACHE_HOME="$RUNNER_TEMP/nvim-check/cache"
+          nvim --version | head -n 1
+          nvim --headless -u NONE -i NONE -n -l scripts/check-nvim.lua

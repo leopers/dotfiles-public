@@ -58,8 +58,8 @@ The environment targets macOS. The original working installation was on Apple Si
 ### 1. Clone and preview
 
 ```sh
-git clone https://github.com/leopers/dotfiles-public.git
-cd dotfiles-public
+git clone https://github.com/leopers/dotfiles.git
+cd dotfiles
 python3 install.py
 ```
 

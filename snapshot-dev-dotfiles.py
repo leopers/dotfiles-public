@@ -18,7 +18,7 @@ MARKER='leo-dev-dotfiles-v1\n'
 ENVIRONMENTS=('python-host','science-kernel','debugpy')
 NVIM_FILES=(Path(__file__).resolve().parent/'config-manifest.txt').read_text().splitlines()
 REPO_FILES=('README.md','Brewfile','restore-config.py','restore-runtimes.py','install.py','doctor.py',
-            'LICENSE','shell/dev.zsh','shell/workspace.zsh','tests/test_install.py','tests/test_workspace.py','.gitignore','config-manifest.txt')
+            'LICENSE','shell/dev.zsh','shell/workspace.zsh','tests/test_install.py','tests/test_workspace.py','.github/workflows/ci.yml','scripts/check-repo.py','scripts/check-nvim.lua','.gitignore','config-manifest.txt')
 
 
 def run(cmd, **kwargs):
