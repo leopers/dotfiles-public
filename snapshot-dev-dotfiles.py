@@ -18,7 +18,11 @@ MARKER='leo-dev-dotfiles-v1\n'
 ENVIRONMENTS=('python-host','science-kernel','debugpy')
 NVIM_FILES=(Path(__file__).resolve().parent/'config-manifest.txt').read_text().splitlines()
 REPO_FILES=('README.md','Brewfile','restore-config.py','restore-runtimes.py','install.py','doctor.py',
-            'LICENSE','shell/dev.zsh','shell/workspace.zsh','tests/test_install.py','tests/test_workspace.py','.github/workflows/ci.yml','scripts/check-repo.py','scripts/check-nvim.lua','.gitignore','config-manifest.txt')
+            'LICENSE','shell/dev.zsh','shell/workspace.zsh','tests/test_install.py','tests/test_workspace.py','.github/workflows/ci.yml','scripts/check-repo.py','scripts/check-nvim.lua','examples/signal-lab/README.md','examples/signal-lab/.gitignore','examples/signal-lab/pyproject.toml','examples/signal-lab/src/experiment.py','examples/signal-lab/src/signal_demo.cpp','examples/signal-lab/docs/report.tex','.gitignore','config-manifest.txt')
+# Explicit static, visually reviewed demo assets; never copy generated project state.
+DEMO_ASSETS=('assets/screenshots/editor.png','assets/screenshots/action-menu.png',
+             'assets/screenshots/build-run.png','assets/screenshots/diff-review.png',
+             'assets/screenshots/signal-plot.png','assets/screenshots/report-preview.png')
 
 
 def run(cmd, **kwargs):
@@ -64,6 +68,12 @@ def inventory():
     source=Path(__file__).resolve().parent
     for name in REPO_FILES:
         result[name]=text_file(source/name)
+    for name in DEMO_ASSETS:
+        asset=source/name
+        if asset.is_symlink() or not asset.is_file(): raise SystemExit(f'Missing static demo asset: {name}')
+        contents=asset.read_bytes()
+        if not contents.startswith(b'\x89PNG\r\n\x1a\n'): raise SystemExit(f'Not a PNG: {name}')
+        result[name]=contents
     result.update({'snapshot-dev-dotfiles.py':Path(__file__).read_text(),'.snapshot-format':MARKER})
     return result
 
@@ -87,7 +97,9 @@ def main():
     for name,contents in files.items():
         path=repo/name
         if path.is_symlink() or any(parent.is_symlink() for parent in path.parents if parent!=HOME): raise SystemExit(f'Symlink detected: {path}')
-        path.parent.mkdir(parents=True,exist_ok=True);path.write_text(contents)
+        path.parent.mkdir(parents=True,exist_ok=True)
+        if isinstance(contents,bytes): path.write_bytes(contents)
+        else: path.write_text(contents)
     run(['git','-C',repo,'add','--',*files])
     if run(['git','-C',repo,'status','--porcelain'],capture_output=True).stdout.strip():
         if subprocess.run(['git','-C',str(repo),'commit','-m','Snapshot working development configuration'],check=False).returncode:

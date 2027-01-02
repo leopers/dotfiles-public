@@ -1,0 +1,42 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=30mm]{geometry}
+\usepackage{amsmath,booktabs}
+\usepackage[T1]{fontenc}
+\title{Moving-average filtering}
+\author{SignalLab demonstration}
+\date{}
+\begin{document}
+\maketitle
+\section{Signal model}
+We observe a sampled sinusoid corrupted by additive noise:
+\[
+  x[n] = \sin(2\pi f_0 n/f_s) + \varepsilon[n],
+  \qquad f_0=8\,\mathrm{Hz}, \quad f_s=1\,\mathrm{kHz}.
+\]
+The example uses a deterministic random seed and a noise standard
+deviation of $0.2$.
+
+\section{Filter}
+A centered moving average with $M=21$ taps gives
+\[
+  \widehat{s}[n]=\frac{1}{M}\sum_{k=-10}^{10}x[n+k],
+\]
+with zero padding at the boundaries in the numerical implementation.
+Smoothing reduces high-frequency noise but can distort the desired signal.
+
+\section{Evaluation}
+We quantify reconstruction quality using the signal-to-noise ratio
+\[
+  \mathrm{SNR}=10\log_{10}
+  \frac{\sum_n s[n]^2}{\sum_n (s[n]-\widehat{s}[n])^2}.
+\]
+The Python experiment reports input and output SNR and generates a plot
+of the noisy input, reference, and filtered reconstruction. The C++
+demonstration independently evaluates the RMS amplitude of a unit
+sinusoid, which tends to $1/\sqrt{2}$ over complete periods.
+
+\section{Reproducibility}
+The example source files, sampling parameters, random seed, and filter
+width are all included in the repository. Generated artifacts are written
+to the local build directory.
+\end{document}

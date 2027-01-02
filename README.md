@@ -6,11 +6,12 @@
 
 Ghostty · Neovim · tmux · Zsh
 
+[![Configuration checks](https://github.com/leopers/dotfiles/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/leopers/dotfiles/actions/workflows/ci.yml)
 ![macOS](https://img.shields.io/badge/platform-macOS-555555)
 ![Neovim](https://img.shields.io/badge/Neovim-0.11.2-57A143?logo=neovim&logoColor=white)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
-[Features](#features) · [Installation](#installation) · [Workflow](#daily-workflow) · [Repository layout](#repository-layout)
+[Features](#features) · [Showcase](#showcase) · [Installation](#installation) · [Workflow](#daily-workflow) · [Repository layout](#repository-layout)
 
 </div>
 
@@ -30,7 +31,9 @@ A terminal-first workstation that brings IDE-style discovery, language tooling, 
 | **LaTeX** | VimTeX, TexLab, latexmk, separate build directory, Skim PDF preview |
 | **AI assistance** | Codex split action inside tmux; authentication remains separate |
 
-## A discoverable editor
+## Showcase
+
+### A discoverable editor
 
 Open a project, start writing code and use the command palette to find actions by name. Press **Space** to discover groups of actions or **Space Space** to search the palette.
 
@@ -42,7 +45,38 @@ Compile and execute native code with an integrated output panel. This example ca
 
 ![C++ source and successful build-and-run output, showing 1000 samples and RMS amplitude 0.707107](assets/screenshots/build-run.png)
 
-*The examples use a synthetic signal-processing project and are rendered from the actual Neovim UI; terminal window chrome is omitted.*
+### AI-assisted change review
+
+Use `dev .` to open Neovim and Codex in a project-specific tmux session. Inspect agent-generated modifications with **Git: Review all uncommitted changes** before accepting or committing them. The example below shows a real Diffview session reviewing a small synthetic Python change.
+
+![Side-by-side Git diff with modified lines and file list](assets/screenshots/diff-review.png)
+
+### Scientific computing & technical writing
+
+Run Python cells with the science kernel, inspect NumPy arrays and plot experimental results. Compile LaTeX reports into a separate build directory and preview them in Skim.
+
+<table>
+<tr>
+<td width="66%" valign="top">
+
+<img src="assets/screenshots/signal-plot.png" alt="Moving-average filtering plot produced by the SignalLab Python demo" width="100%">
+
+<p><strong>Scientific visualization</strong> — actual output of the seeded signal-processing experiment. SNR improves from <strong>11.06 dB to 22.94 dB</strong> in this example.</p>
+
+</td>
+<td width="34%" valign="top">
+
+<img src="assets/screenshots/report-preview.png" alt="First page of a compiled LaTeX signal-processing report" width="100%">
+
+<p><strong>Technical writing</strong> — actual compiled PDF from the included LaTeX example.</p>
+
+</td>
+</tr>
+</table>
+
+> **Try it yourself:** [SignalLab](examples/signal-lab) contains the Python, C++ and LaTeX examples. Copy it into a standalone working directory and follow its instructions.
+
+The editor captures were rendered from real Neovim UI sessions using synthetic project files; window chrome is omitted. The plot and report are actual generated artifacts rather than screenshots of Jupyter or Skim.
 
 ## Installation
 
@@ -150,6 +184,9 @@ restore-config.py    Backup-aware configuration copies
 restore-runtimes.py  Verified runtime installation
 snapshot-dev-dotfiles.py  Allowlisted local snapshot
 tests/               Offline safety checks
+scripts/             Config validation and editor smoke test
+.github/workflows/   GitHub Actions CI
+examples/signal-lab/ Runnable demonstration
 assets/screenshots/  Demo images
 ```
 
@@ -164,9 +201,12 @@ python3 snapshot-dev-dotfiles.py --refresh --repo .
 
 Review changes before publishing. The refresh is intended for a machine with this full profile installed. See [versions.txt](versions.txt) for the tested toolchain; Homebrew dependencies are not version-pinned. Restore scripts do not install plugins or modify macOS application settings automatically.
 
+CI runs the repository checks, offline tests and a pinned Neovim core smoke test on macOS. It does not install every language runtime or plugin; interactive features still require manual verification.
+
 Run offline safety checks:
 
 ```sh
+python3 scripts/check-repo.py
 python3 -m unittest discover -s tests -v
 ```
 
