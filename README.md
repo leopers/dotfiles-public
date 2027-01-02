@@ -91,6 +91,14 @@ Run `:Lazy restore` to restore locked plugin commits, then `:UpdateRemotePlugins
 
 Source [shell/dev.zsh](shell/dev.zsh) from your own `.zshrc` using the checkout's absolute path if you want the optional `nvim-dev` alias without changing your default Neovim profile.
 
+For an optional project-scoped tmux workspace, source [shell/workspace.zsh](shell/workspace.zsh) (already included when sourcing `shell/dev.zsh`), then run:
+
+```sh
+dev .
+```
+
+This launches Neovim and the installed Codex CLI in adjacent panes, or reattaches to the existing session for that project's canonical directory. Within a Git project, subdirectories resolve to the worktree root. Use the usual tmux detach sequence (Ctrl-b, then d) to leave the workspace running; sessions persist while the tmux server is running, not across a reboot. If the Codex pane is closed, use **AI: Open or focus Codex** in Neovim to reopen it.
+
 For Java, install a compatible JDK (the original setup uses Temurin 25) and set `JAVA_HOME` if you want to select a specific JDK. Codex CLI installation and login are optional and separate. Install or configure Skim for PDF auto-reload and use Ghostty for terminal image rendering.
 
 Run the read-only health check:
@@ -132,6 +140,7 @@ config/
   tmux/              Panes, clipboard and status line
   starship.toml      Shell prompt
 shell/dev.zsh        Optional shell integration
+shell/workspace.zsh  Project-scoped Neovim + Codex sessions
 requirements/       Frozen Python runtimes and Java bundle SHA-256
 Brewfile             Homebrew dependency inventory (not a lockfile)
 config-manifest.txt  Allowlist of editor files

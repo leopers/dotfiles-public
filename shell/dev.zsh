@@ -24,3 +24,6 @@ if (( $+commands[starship] )); then
 fi
 # Keep the user's default Neovim profile intact.
 alias nvim-dev='NVIM_APPNAME=nvim-dev nvim'
+
+# Project-scoped Neovim + Codex sessions; independent of the usual nvim alias.
+source "${${(%):-%N}:A:h}/workspace.zsh"
